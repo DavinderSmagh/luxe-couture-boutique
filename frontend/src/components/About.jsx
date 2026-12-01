@@ -1,5 +1,8 @@
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
+import atelierImage from '../assets/about-atelier.svg';
+import showroomImage from '../assets/about-showroom.svg';
+import craftImage from '../assets/about-craft.svg';
 
 const Section = styled.section`
   padding: 140px 5% 100px;
@@ -61,7 +64,7 @@ export default function About() {
 
       <ImageGrid>
         <Img
-          src="https://static.dezeen.com/uploads/2015/12/Cashmere-in-Love_URAStudio_retail_interior_dezeen_936_0.jpg"
+          src={atelierImage}
           alt="Our atelier showcase"
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -69,7 +72,7 @@ export default function About() {
           viewport={{ once: true }}
         />
         <Img
-          src="https://wonderlandbylilian.com/cdn/shop/files/Xnip2024-10-04_19-29-43.jpg?v=1728095599&width=1080"
+          src={showroomImage}
           alt="Elegant showroom display"
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -77,7 +80,7 @@ export default function About() {
           viewport={{ once: true }}
         />
         <Img
-          src="https://designformal.com/cdn/shop/files/Simple_Sexy_Prom_Dresses-DesignFormal.jpg?v=1684247823&width=1800"
+          src={craftImage}
           alt="Handcrafted details"
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}

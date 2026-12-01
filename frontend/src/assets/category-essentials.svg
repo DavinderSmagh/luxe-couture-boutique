@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="40" y1="10" x2="760" y2="990" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e8d9c4"/>
+      <stop offset="1" stop-color="#b99b78"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="190" y1="280" x2="642" y2="874" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e8bdad"/>
+      <stop offset=".5" stop-color="#b98578"/>
+      <stop offset="1" stop-color="#775c52"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h800v1000H0z"/>
+  <path fill="#f5eee3" fill-opacity=".37" d="M96 1000V405a304 304 0 0 1 608 0v595H96Z"/>
+  <path stroke="#fff9ef" stroke-opacity=".64" stroke-width="2" d="M124 1000V406a276 276 0 0 1 552 0v594"/>
+  <circle cx="610" cy="215" r="112" fill="#f6e8d1" fill-opacity=".44"/>
+  <path fill="url(#silk)" d="m192 364 165-100 211 32 52 172-92 185 72 207-250 39-108-170 45-172-95-193Z"/>
+  <path stroke="#f0d7c3" stroke-opacity=".8" stroke-width="5" d="M193 365c108 49 213 118 335 207 55 41 89 108 100 201M354 265c-36 115-60 227-72 340-12 116 11 213 68 294"/>
+  <path stroke="#f7e5d0" stroke-opacity=".55" stroke-width="3" d="M230 383c78 58 148 111 211 160m-245-105c81 58 155 113 223 171"/>
+  <rect x="424" y="648" width="216" height="174" rx="22" fill="#6d5144" transform="rotate(-8 424 648)"/>
+  <rect x="447" y="671" width="170" height="128" rx="14" fill="#9a7560" transform="rotate(-8 447 671)"/>
+  <path stroke="#d9c2a3" stroke-width="5" d="m491 663 15-89a38 38 0 0 1 75 13l-15 89"/>
+  <path fill="#e9ddc9" d="M163 730c26-70 64-106 115-106 51 0 90 36 116 106-26 73-65 109-116 109-51 0-89-36-115-109Z"/>
+  <path fill="#c5a46f" d="M186 729c21-55 51-82 92-82 41 0 72 27 93 82-21 57-52 86-93 86-41 0-71-29-92-86Z"/>
+  <circle cx="278" cy="727" r="49" fill="#fff4dd"/>
+  <circle cx="278" cy="727" r="31" fill="#d8c7a8"/>
+  <circle cx="278" cy="727" r="19" fill="#fdf9f0"/>
+  <path stroke="#b79447" stroke-width="5" d="M304 789v91c0 26 21 47 47 47h22"/>
+  <circle cx="379" cy="927" r="15" fill="#d5b875"/>
+  <circle cx="379" cy="927" r="7" fill="#f5e5c2"/>
+  <circle cx="678" cy="363" r="10" fill="#e8cfaa"/>
+  <circle cx="651" cy="392" r="7" fill="#fff3dc"/>
+  <path fill="#fff6e8" fill-opacity=".25" d="M0 0h93v1000H0z"/>
+</svg>

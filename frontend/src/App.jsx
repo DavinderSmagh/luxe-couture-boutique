@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { HashRouter as Router, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import Lenis from 'lenis';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -21,12 +21,126 @@ import Contact from './pages/Contact';
 import LoginSignup from './pages/LoginSignup';
 import './App.css';
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
+function ScrollRestoration() {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const positions = useRef(new Map());
+  const currentLocation = useRef({ key: location.key, pathname: location.pathname });
+  const restoringLocation = useRef(null);
+  const navigationPending = useRef(false);
+  const navigationTimeout = useRef(null);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = previousRestoration;
+    };
+  }, []);
+
+  useEffect(() => {
+    const savePosition = () => {
+      if (!navigationPending.current && currentLocation.current.key !== restoringLocation.current) {
+        positions.current.set(currentLocation.current.key, window.scrollY);
+      }
+    };
+
+    const captureNavigation = (event) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.target instanceof Element)
+      ) {
+        return;
+      }
+
+      const link = event.target.closest('a[href^="#/"]');
+      if (!link || (link.target && link.target !== '_self')) return;
+
+      positions.current.set(currentLocation.current.key, window.scrollY);
+      navigationPending.current = true;
+      window.clearTimeout(navigationTimeout.current);
+      navigationTimeout.current = window.setTimeout(() => {
+        navigationPending.current = false;
+      }, 1000);
+    };
+
+    window.addEventListener('scroll', savePosition, { passive: true });
+    document.addEventListener('click', captureNavigation, true);
+    return () => {
+      window.removeEventListener('scroll', savePosition);
+      document.removeEventListener('click', captureNavigation, true);
+      window.clearTimeout(navigationTimeout.current);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const previous = currentLocation.current;
+    if (previous.key !== location.key) {
+      navigationPending.current = false;
+      window.clearTimeout(navigationTimeout.current);
+    }
+
+    if (previous.key === location.key) {
+      positions.current.set(location.key, window.scrollY);
+    } else if (navigationType !== 'POP') {
+      const previousPosition = positions.current.get(previous.key) ?? window.scrollY;
+      positions.current.set(
+        location.key,
+        previous.pathname === location.pathname ? previousPosition : 0
+      );
+    }
+    currentLocation.current = { key: location.key, pathname: location.pathname };
+
+    if (navigationType === 'POP') {
+      const position = positions.current.get(location.key) ?? 0;
+      restoringLocation.current = location.key;
+      let resizeObserver;
+      let timeoutId;
+      let restored = false;
+
+      const cleanup = () => {
+        if (resizeObserver) resizeObserver.disconnect();
+        if (timeoutId) window.clearTimeout(timeoutId);
+        if (restoringLocation.current === location.key) {
+          restoringLocation.current = null;
+        }
+      };
+
+      const restore = () => {
+        if (currentLocation.current.key !== location.key) {
+          cleanup();
+          return;
+        }
+
+        const maxScrollY = document.documentElement.scrollHeight - window.innerHeight;
+        if (position <= maxScrollY) {
+          window.scrollTo({ top: position, behavior: 'instant' });
+          positions.current.set(location.key, position);
+          restored = true;
+          cleanup();
+        }
+      };
+
+      restore();
+      if (!restored) {
+        resizeObserver = new ResizeObserver(restore);
+        resizeObserver.observe(document.documentElement);
+        resizeObserver.observe(document.body);
+        timeoutId = window.setTimeout(() => {
+          window.scrollTo({ top: position, behavior: 'instant' });
+          positions.current.set(location.key, position);
+          cleanup();
+        }, 3000);
+        return cleanup;
+      }
+    } else if (previous.pathname !== location.pathname) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [location.key, location.pathname, navigationType]);
 
   return null;
 }
@@ -56,7 +170,7 @@ function App() {
     <AuthProvider>
       <CartProvider>
         <Router>
-          <ScrollToTop />
+          <ScrollRestoration />
           <Navbar />
           <AppLayout>
             <Routes>

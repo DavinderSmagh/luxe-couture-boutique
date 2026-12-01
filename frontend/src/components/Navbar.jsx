@@ -248,6 +248,7 @@ const MobileMenu = styled(motion.div)`
   align-items: flex-start;
   gap: 8px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 80px 32px 40px;
   box-shadow: -8px 0 30px rgba(0, 0, 0, 0.1);
 `;
@@ -310,6 +311,20 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [badgeAnimate, setBadgeAnimate] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousDocumentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -388,6 +403,7 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              data-lenis-prevent
             >
             <MobileClose onClick={() => setMobileOpen(false)} aria-label="Close menu">
               <X size={28} strokeWidth={1.5} />

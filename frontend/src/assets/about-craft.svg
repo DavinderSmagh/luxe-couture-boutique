@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <defs>
+    <linearGradient id="fabric" x1="80" y1="50" x2="1100" y2="850" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#76525a"/>
+      <stop offset=".53" stop-color="#492f39"/>
+      <stop offset="1" stop-color="#261f25"/>
+    </linearGradient>
+    <linearGradient id="hand" x1="300" y1="150" x2="780" y2="650" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d9a98c"/>
+      <stop offset="1" stop-color="#a8735e"/>
+    </linearGradient>
+  </defs>
+  <path fill="#d4c3a9" d="M0 0h1200v900H0z"/>
+  <path fill="#f0e5d4" fill-opacity=".55" d="M0 0h1200v292H0z"/>
+  <path fill="url(#fabric)" d="M0 323c205-65 402-96 591-91 214 6 417 62 609 168v500H0V323Z"/>
+  <path stroke="#b79447" stroke-opacity=".7" stroke-width="3" d="M0 386c219-66 425-91 624-75 202 16 395 73 576 171M0 438c220-62 421-82 610-63 203 20 400 80 590 179"/>
+  <path stroke="#e4c98e" stroke-opacity=".48" stroke-width="2" d="m167 521 20 11-20 11-20-11 20-11Zm87-24 20 11-20 11-20-11 20-11Zm91-17 20 11-20 11-20-11 20-11Zm97-9 20 11-20 11-20-11 20-11Zm98 0 20 11-20 11-20-11 20-11Zm98 11 20 11-20 11-20-11 20-11Zm95 21 20 11-20 11-20-11 20-11Zm94 30 20 11-20 11-20-11 20-11Z"/>
+  <path fill="url(#hand)" d="M421 115c54-21 109 9 127 62l35 107 49 46 116 78c29 20 37 59 17 87-15 22-43 32-69 24l-99-32-103 49-137-18-75-146 57-120 82-137Z"/>
+  <path fill="#c88f73" d="m416 247 53-97c19-35 64-47 98-26 34 20 46 64 25 99l-51 86-125-62Z"/>
+  <path fill="#e0ae91" d="m554 315 91 57 78 54c20 14 25 41 12 61-13 20-40 26-61 14l-106-60-81-20 67-106Z"/>
+  <path stroke="#f0c4a4" stroke-width="5" d="m425 293 89 49m-111-6 91 52m-112-7 83 49"/>
+  <path fill="#d8b677" d="M823 265a17 17 0 1 1-34 0 17 17 0 0 1 34 0Z"/>
+  <path stroke="#f3dfb2" stroke-width="5" d="m805 265 257 409"/>
+  <path stroke="#f8e9c5" stroke-opacity=".8" stroke-width="2" d="m806 267 257 409"/>
+  <circle cx="1061" cy="676" r="14" fill="#d9bc7c"/>
+  <path fill="#eadfcf" fill-opacity=".2" d="M0 823c273-37 491-54 690-40 179 12 349 44 510 97v20H0v-77Z"/>
+</svg>

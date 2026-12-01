@@ -71,6 +71,7 @@ const CartItems = styled.div`
   flex: 1;
   padding: 24px 28px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 `;
 
 const EmptyState = styled.div`
@@ -282,6 +283,20 @@ export default function Cart() {
   const navigate = useNavigate();
   const drawerRef = useRef(null);
 
+  useEffect(() => {
+    if (!isCartOpen) return undefined;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousDocumentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
+    };
+  }, [isCartOpen]);
+
   // Close on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -335,7 +350,7 @@ export default function Cart() {
               </CloseBtn>
             </Header>
 
-            <CartItems>
+            <CartItems data-lenis-prevent>
               {cartItems.length === 0 ? (
                 <EmptyState>
                   <ShoppingBag size={56} strokeWidth={1} />

@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { useCart } from '../context/CartContext';
 import axios from 'axios';
-import { apiEndpoint } from '../config/api';
+import { API_URL, apiEndpoint } from '../config/api';
 
 const Container = styled.div`
   max-width: 1000px;
@@ -104,6 +104,19 @@ const Button = styled.button`
     background: #d4af37;
     color: #000;
   }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+`;
+
+const ErrorMessage = styled.p`
+  margin-top: 20px;
+  color: #a12622;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 `;
 
 export default function PlaceOrder() {
@@ -111,8 +124,15 @@ export default function PlaceOrder() {
   const location = useLocation();
   const navigate = useNavigate();
   const checkoutInfo = location.state || {};
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const placeOrderHandler = async () => {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitError('');
+
     try {
       const orderData = {
         user: {
@@ -146,7 +166,13 @@ export default function PlaceOrder() {
       navigate(`/order/${data._id}`);
     } catch (err) {
       console.error('Order creation failed:', err);
-      alert('Failed to place order. Please check console for details.');
+      setSubmitError(
+        err.response
+          ? err.response.data?.message || 'We could not place your order. Please try again.'
+          : `Unable to connect to the order service at ${API_URL}. Start the backend and try again. Your cart has not been cleared.`
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -204,7 +230,10 @@ export default function PlaceOrder() {
             <span>Total</span>
             <span>₹{checkoutInfo.totalPrice?.toLocaleString()}</span>
           </TotalRow>
-          <Button onClick={placeOrderHandler}>Place Order</Button>
+          {submitError && <ErrorMessage role="alert">{submitError}</ErrorMessage>}
+          <Button onClick={placeOrderHandler} disabled={isSubmitting}>
+            {isSubmitting ? 'Placing Order...' : 'Place Order'}
+          </Button>
         </SummaryBox>
       </Content>
     </Container>

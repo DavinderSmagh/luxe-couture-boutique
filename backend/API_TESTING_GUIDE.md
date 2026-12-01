@@ -4,6 +4,17 @@ This guide contains the endpoints and example payloads to test the backend APIs 
 
 **Base URL**: `http://localhost:5000`
 
+## Local backend startup
+
+The frontend's default API URL is `http://localhost:5000`. To run the backend locally:
+
+1. Make sure MongoDB is running.
+2. From the `backend` directory, copy `.env.example` to `.env`.
+3. Install dependencies with `npm install` if needed.
+4. Start the server with `npm run dev`.
+
+For a hosted backend, set the frontend's `VITE_API_URL` to that backend's base URL.
+
 ---
 
 ## 🔑 Important Note on Authentication

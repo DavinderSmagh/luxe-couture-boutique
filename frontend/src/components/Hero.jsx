@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown } from 'lucide-react';
+import heroEditorialImage from '../assets/hero-editorial.svg';
 
 const HeroSection = styled.section`
   height: 100vh;
@@ -18,7 +19,7 @@ const HeroSection = styled.section`
 const BgImage = styled(motion.div)`
   position: absolute;
   inset: 0;
-  background: url('https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=1920&q=80') center/cover no-repeat;
+  background: url("${heroEditorialImage}") center/cover no-repeat;
   opacity: 0.45;
 `;
 
