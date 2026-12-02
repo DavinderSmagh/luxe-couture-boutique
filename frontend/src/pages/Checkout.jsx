@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
-import { ArrowLeft, ArrowRight, Check, LockKeyhole, PackageCheck, ShoppingBag, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, LockKeyhole, MapPin, PackageCheck, ShoppingBag, Truck, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
 const Page = styled.main`
@@ -226,6 +226,121 @@ const FormActions = styled.div`
     align-items: stretch;
     flex-direction: column-reverse;
     padding: 20px;
+  }
+`;
+
+const AddressSection = styled.section`
+  padding: 26px 34px 30px;
+  border-top: 1px solid #efede8;
+
+  @media (max-width: 640px) {
+    padding: 24px 20px;
+  }
+`;
+
+const SavedAddress = styled.div`
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #eae6de;
+  border-radius: 10px;
+  background: #fdfcf9;
+  color: #777168;
+  font-size: 13px;
+  line-height: 1.7;
+
+  strong {
+    color: #302c26;
+  }
+`;
+
+const AddressActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  @media (max-width: 560px) {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+`;
+
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(26, 24, 21, 0.62);
+  backdrop-filter: blur(4px);
+`;
+
+const AddressDialog = styled.div`
+  width: min(660px, 100%);
+  max-height: min(90vh, 820px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #eae6de;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
+`;
+
+const ModalHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 30px;
+  border-bottom: 1px solid #efede8;
+
+  h2 {
+    color: #28241f;
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 640px) {
+    padding: 20px;
+  }
+`;
+
+const CloseButton = styled.button`
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #eae6de;
+  border-radius: 50%;
+  background: #fff;
+  color: #706b62;
+  cursor: pointer;
+
+  &:hover {
+    color: #211e1a;
+    border-color: #b79447;
+  }
+`;
+
+const CancelButton = styled.button`
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid #e2ded6;
+  border-radius: 8px;
+  background: #fff;
+  color: #706b62;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #b79447;
+    color: #28241f;
   }
 `;
 
@@ -479,6 +594,7 @@ const SecureNote = styled.div`
 export default function Checkout() {
   const { state: { cartItems, shippingAddress }, saveShippingAddress } = useCart();
   const navigate = useNavigate();
+  const [addressModalOpen, setAddressModalOpen] = useState(false);
 
   const [address, setAddress] = useState(shippingAddress.address || '');
   const [city, setCity] = useState(shippingAddress.city || '');
@@ -496,20 +612,24 @@ export default function Checkout() {
   const freeShippingThreshold = 10001;
   const remainingForFreeShipping = Math.max(freeShippingThreshold - itemsPrice, 0);
   const shippingProgress = Math.min((itemsPrice / freeShippingThreshold) * 100, 100);
+  const hasSavedAddress = [
+    'name',
+    'email',
+    'phone',
+    'address',
+    'city',
+    'postalCode',
+    'country',
+  ].every((field) => Boolean(shippingAddress[field]));
 
   const submitHandler = (e) => {
     e.preventDefault();
-    saveShippingAddress({ name, email, phone, address, city, postalCode, country });
+    const deliveryAddress = { name, email, phone, address, city, postalCode, country };
+    saveShippingAddress(deliveryAddress);
 
     navigate('/placeorder', {
       state: {
-        name,
-        email,
-        phone,
-        address,
-        city,
-        postalCode,
-        country,
+        ...deliveryAddress,
         itemsPrice,
         shippingPrice,
         taxPrice,
@@ -518,12 +638,44 @@ export default function Checkout() {
     });
   };
 
+  const continueToReview = () => {
+    navigate('/placeorder', {
+      state: {
+        ...shippingAddress,
+        itemsPrice,
+        shippingPrice,
+        taxPrice,
+        totalPrice,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (!addressModalOpen) return undefined;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousDocumentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setAddressModalOpen(false);
+    };
+
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape);
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
+    };
+  }, [addressModalOpen]);
+
   return (
     <Page>
       <Intro>
         <Eyebrow><LockKeyhole size={14} /> Secure checkout</Eyebrow>
         <Title>Checkout</Title>
-        <Subtitle>Complete your delivery details to review your order.</Subtitle>
+        <Subtitle>Review your items and add a delivery address to continue.</Subtitle>
       </Intro>
 
       <Progress aria-label="Checkout progress">
@@ -545,123 +697,66 @@ export default function Checkout() {
 
       <Layout>
         <FormCard>
-          <Form onSubmit={submitHandler}>
-            <FormSection>
-              <SectionHeading>
-                <span>01</span>
-                <h2>Contact information</h2>
-                <p>For order updates</p>
-              </SectionHeading>
-              <FieldGrid>
-                <FormGroup $full>
-                  <Label htmlFor="checkout-name">Full name</Label>
-                  <Input
-                    id="checkout-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="e.g. Aanya Sharma"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                  />
-                </FormGroup>
-                <FormGroup>
-                  <Label htmlFor="checkout-email">Email address</Label>
-                  <Input
-                    id="checkout-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </FormGroup>
-                <FormGroup>
-                  <Label htmlFor="checkout-phone">Phone number</Label>
-                  <Input
-                    id="checkout-phone"
-                    name="phone"
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="+91 98765 43210"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    required
-                  />
-                </FormGroup>
-              </FieldGrid>
-            </FormSection>
+          <FormSection>
+            <SectionHeading>
+              <span>01</span>
+              <h2>Your items</h2>
+              <p>{totalItems} in your bag</p>
+            </SectionHeading>
+            <Items>
+              {cartItems.map((item) => {
+                const details = [item.size, item.color]
+                  .filter((value) => value && value !== 'One Size' && value !== 'Default')
+                  .join(' · ');
 
-            <FormSection>
-              <SectionHeading>
-                <span>02</span>
-                <h2>Shipping address</h2>
-                <p>Where should we deliver?</p>
-              </SectionHeading>
-              <FieldGrid>
-                <FormGroup $full>
-                  <Label htmlFor="checkout-address">Street address</Label>
-                  <Input
-                    id="checkout-address"
-                    name="address"
-                    type="text"
-                    autoComplete="street-address"
-                    placeholder="House number and street"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    required
-                  />
-                </FormGroup>
-                <FormGroup>
-                  <Label htmlFor="checkout-city">City</Label>
-                  <Input
-                    id="checkout-city"
-                    name="city"
-                    type="text"
-                    autoComplete="address-level2"
-                    placeholder="Your city"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    required
-                  />
-                </FormGroup>
-                <FormGroup>
-                  <Label htmlFor="checkout-postal">Postal code</Label>
-                  <Input
-                    id="checkout-postal"
-                    name="postalCode"
-                    type="text"
-                    autoComplete="postal-code"
-                    placeholder="6-digit PIN code"
-                    value={postalCode}
-                    onChange={(e) => setPostalCode(e.target.value)}
-                    required
-                  />
-                </FormGroup>
-                <FormGroup $full>
-                  <Label htmlFor="checkout-country">Country</Label>
-                  <Input
-                    id="checkout-country"
-                    name="country"
-                    type="text"
-                    autoComplete="country-name"
-                    placeholder="India"
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    required
-                  />
-                </FormGroup>
-              </FieldGrid>
-            </FormSection>
+                return (
+                  <Item key={item.cartKey || item.product}>
+                    <img src={item.image} alt={item.name} />
+                    <ItemInfo>
+                      <h3>{item.name}</h3>
+                      <p>{item.qty} × ₹{item.price.toLocaleString('en-IN')}{details ? ` · ${details}` : ''}</p>
+                    </ItemInfo>
+                    <ItemPrice>₹{(item.price * item.qty).toLocaleString('en-IN')}</ItemPrice>
+                  </Item>
+                );
+              })}
+            </Items>
+          </FormSection>
 
-            <FormActions>
-              <ContinueLink to="/shop"><ArrowLeft size={15} /> Continue shopping</ContinueLink>
-              <Button type="submit">Continue to review <ArrowRight size={16} /></Button>
-            </FormActions>
-          </Form>
+          <AddressSection>
+            <SectionHeading>
+              <span>02</span>
+              <h2>Delivery address</h2>
+            </SectionHeading>
+            {hasSavedAddress ? (
+              <SavedAddress>
+                <strong>{shippingAddress.name}</strong><br />
+                {shippingAddress.address}<br />
+                {shippingAddress.city}, {shippingAddress.postalCode}<br />
+                {shippingAddress.country}<br />
+                {shippingAddress.phone} · {shippingAddress.email}
+              </SavedAddress>
+            ) : (
+              <p style={{ marginBottom: 20, color: '#8d887f', fontSize: 13 }}>
+                Add a delivery address to continue to payment.
+              </p>
+            )}
+            <AddressActions>
+              <Button type="button" onClick={() => setAddressModalOpen(true)}>
+                <MapPin size={16} />
+                {hasSavedAddress ? 'Change delivery address' : 'Add delivery address'}
+              </Button>
+              {hasSavedAddress && (
+                <Button type="button" onClick={continueToReview}>
+                  Continue to payment <ArrowRight size={16} />
+                </Button>
+              )}
+            </AddressActions>
+          </AddressSection>
+
+          <FormActions>
+            <ContinueLink to="/shop"><ArrowLeft size={15} /> Continue shopping</ContinueLink>
+          </FormActions>
         </FormCard>
 
         <Summary>
@@ -672,25 +767,6 @@ export default function Checkout() {
             </div>
             <BagIcon><ShoppingBag size={18} /></BagIcon>
           </SummaryHeader>
-
-          <Items>
-            {cartItems.map((item) => {
-              const details = [item.size, item.color]
-                .filter((value) => value && value !== 'One Size' && value !== 'Default')
-                .join(' · ');
-
-              return (
-                <Item key={item.cartKey || item.product}>
-                  <img src={item.image} alt={item.name} />
-                  <ItemInfo>
-                    <h3>{item.name}</h3>
-                    <p>{item.qty} × ₹{item.price.toLocaleString('en-IN')}{details ? ` · ${details}` : ''}</p>
-                  </ItemInfo>
-                  <ItemPrice>₹{(item.price * item.qty).toLocaleString('en-IN')}</ItemPrice>
-                </Item>
-              );
-            })}
-          </Items>
 
           <ShippingNote>
             {shippingPrice === 0 ? <PackageCheck size={17} /> : <Truck size={17} />}
@@ -726,6 +802,152 @@ export default function Checkout() {
           <SecureNote><LockKeyhole size={13} /> Your details are protected and secure</SecureNote>
         </Summary>
       </Layout>
+
+      {addressModalOpen && (
+        <ModalOverlay onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setAddressModalOpen(false);
+        }}>
+          <AddressDialog
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delivery-address-title"
+            data-lenis-prevent
+          >
+            <ModalHeader>
+              <h2 id="delivery-address-title">
+                {hasSavedAddress ? 'Update delivery address' : 'Add delivery address'}
+              </h2>
+              <CloseButton
+                type="button"
+                onClick={() => setAddressModalOpen(false)}
+                aria-label="Close address form"
+              >
+                <X size={18} />
+              </CloseButton>
+            </ModalHeader>
+
+            <Form onSubmit={submitHandler}>
+              <FormSection>
+                <SectionHeading>
+                  <span>01</span>
+                  <h2>Contact information</h2>
+                  <p>For order updates</p>
+                </SectionHeading>
+                <FieldGrid>
+                  <FormGroup $full>
+                    <Label htmlFor="checkout-name">Full name</Label>
+                    <Input
+                      id="checkout-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="e.g. Aanya Sharma"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                    />
+                  </FormGroup>
+                  <FormGroup>
+                    <Label htmlFor="checkout-email">Email address</Label>
+                    <Input
+                      id="checkout-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </FormGroup>
+                  <FormGroup>
+                    <Label htmlFor="checkout-phone">Phone number</Label>
+                    <Input
+                      id="checkout-phone"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="+91 98765 43210"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      required
+                    />
+                  </FormGroup>
+                </FieldGrid>
+              </FormSection>
+
+              <FormSection>
+                <SectionHeading>
+                  <span>02</span>
+                  <h2>Shipping address</h2>
+                  <p>Where should we deliver?</p>
+                </SectionHeading>
+                <FieldGrid>
+                  <FormGroup $full>
+                    <Label htmlFor="checkout-address">Street address</Label>
+                    <Input
+                      id="checkout-address"
+                      name="address"
+                      type="text"
+                      autoComplete="street-address"
+                      placeholder="House number and street"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      required
+                    />
+                  </FormGroup>
+                  <FormGroup>
+                    <Label htmlFor="checkout-city">City</Label>
+                    <Input
+                      id="checkout-city"
+                      name="city"
+                      type="text"
+                      autoComplete="address-level2"
+                      placeholder="Your city"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      required
+                    />
+                  </FormGroup>
+                  <FormGroup>
+                    <Label htmlFor="checkout-postal">Postal code</Label>
+                    <Input
+                      id="checkout-postal"
+                      name="postalCode"
+                      type="text"
+                      autoComplete="postal-code"
+                      placeholder="6-digit PIN code"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                      required
+                    />
+                  </FormGroup>
+                  <FormGroup $full>
+                    <Label htmlFor="checkout-country">Country</Label>
+                    <Input
+                      id="checkout-country"
+                      name="country"
+                      type="text"
+                      autoComplete="country-name"
+                      placeholder="India"
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      required
+                    />
+                  </FormGroup>
+                </FieldGrid>
+              </FormSection>
+
+              <FormActions>
+                <CancelButton type="button" onClick={() => setAddressModalOpen(false)}>
+                  Cancel
+                </CancelButton>
+                <Button type="submit">Save address & continue <ArrowRight size={16} /></Button>
+              </FormActions>
+            </Form>
+          </AddressDialog>
+        </ModalOverlay>
+      )}
     </Page>
   );
 }

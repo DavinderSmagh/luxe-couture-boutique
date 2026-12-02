@@ -25,7 +25,11 @@ function ScrollRestoration() {
   const location = useLocation();
   const navigationType = useNavigationType();
   const positions = useRef(new Map());
-  const currentLocation = useRef({ key: location.key, pathname: location.pathname });
+  const currentLocation = useRef({
+    key: location.key,
+    pathname: location.pathname,
+    search: location.search
+  });
   const restoringLocation = useRef(null);
   const navigationPending = useRef(false);
   const navigationTimeout = useRef(null);
@@ -90,10 +94,16 @@ function ScrollRestoration() {
       const previousPosition = positions.current.get(previous.key) ?? window.scrollY;
       positions.current.set(
         location.key,
-        previous.pathname === location.pathname ? previousPosition : 0
+        previous.pathname === location.pathname && previous.search === location.search
+          ? previousPosition
+          : 0
       );
     }
-    currentLocation.current = { key: location.key, pathname: location.pathname };
+    currentLocation.current = {
+      key: location.key,
+      pathname: location.pathname,
+      search: location.search
+    };
 
     if (navigationType === 'POP') {
       const position = positions.current.get(location.key) ?? 0;
@@ -118,7 +128,7 @@ function ScrollRestoration() {
 
         const maxScrollY = document.documentElement.scrollHeight - window.innerHeight;
         if (position <= maxScrollY) {
-          window.scrollTo({ top: position, behavior: 'instant' });
+          window.scrollTo({ top: position, behavior: 'auto' });
           positions.current.set(location.key, position);
           restored = true;
           cleanup();
@@ -131,16 +141,19 @@ function ScrollRestoration() {
         resizeObserver.observe(document.documentElement);
         resizeObserver.observe(document.body);
         timeoutId = window.setTimeout(() => {
-          window.scrollTo({ top: position, behavior: 'instant' });
+          window.scrollTo({ top: position, behavior: 'auto' });
           positions.current.set(location.key, position);
           cleanup();
         }, 3000);
         return cleanup;
       }
-    } else if (previous.pathname !== location.pathname) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else if (
+      previous.pathname !== location.pathname ||
+      previous.search !== location.search
+    ) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
-  }, [location.key, location.pathname, navigationType]);
+  }, [location.key, location.pathname, location.search, navigationType]);
 
   return null;
 }
